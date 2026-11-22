@@ -26,8 +26,15 @@ checkdirstate () {
   elif grep -q "Geometry Optimization Run" <<< $keywords; then
     if grep -q "ORCA TERMINATED NORMALLY" <<< $keywords; then
      if grep -q "THE OPTIMIZATION HAS CONVERGED" <<< $keywords; then 
-       # geom opt + terminated normally + converged = done
-       echo $1 >> check_${2}_done.txt; state="done"
+       if grep -q "VIBRATIONAL FREQUENCIES" <<< $keywords; then
+         # geom opt + terminated normally + converged + vibrational frequencies = done
+         # DAW note: will still miss case where final freq fails but there's a vib block from (re)calc_hess,
+         #           but this should be super rare and will be picked up at the data collection stage
+         echo $1 >> check_${2}_done.txt; state="done"
+       else
+         # geom opt + terminated normally + converged + NO vib freq = check_manually
+         echo "$1 - frequency calculation problem, check output file" >> check_${2}_CHECK_MANUALLY.txt; state="CHECK_MANUALLY"
+       fi
      elif grep -q "The optimization did not converge" <<< $keywords; then 
        # geom opt + terminated normally + not converged = maxcyc
        echo $1 >> check_${2}_maxcyc.txt; state="maxcyc"

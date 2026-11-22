@@ -68,6 +68,7 @@ def get_probe_hbonds(pdbfile):
         else:
             hb_pairs[ordered_pair] += 1
     return hb_pairs
+
 def calc_c1_c9_normal_angle(obj_name, ligid):
     c1 = cmd.get_coords(f'{obj_name}///{ligid}/C1', 1)[0]
     c2 = cmd.get_coords(f'{obj_name}///{ligid}/C2', 1)[0]
@@ -363,35 +364,38 @@ def process_cm_results(homedir,dirlabel,framedirs,tsoptdone,irc1done,irc2done,mo
             Hr = False
             Hp = False
             for line in extracted:
-                line = line.split()
-                dirsplit = [d for d in line[0].split('/') if d]
-                gkcal = float(line[5])*627.5096
-                hkcal = float(line[4])*627.5096
-                if dirsplit[-1] == 'tsopt':
-                    # for each value in line, get descriptor from extractvals list and use to add to data dict
-                    for i,v in enumerate(line):
-                        fdata[f][f'ts_{extractvals[i]}'] = v
-                    fdata[f]['ts_Gkcal'] = str(gkcal)
-                    fdata[f]['ts_Hkcal'] = str(hkcal)
-                    Gts = gkcal
-                    Hts = hkcal
-                    fdata[f]['ts_imagmodes'] = get_orca_imag_modes('orca.out')
-                elif dirsplit[-1] == fdata[f]['reactant']:
-                    for i,v in enumerate(line):
-                        fdata[f][f'r_{extractvals[i]}'] = v
-                    fdata[f]['r_Gkcal'] = str(gkcal)
-                    fdata[f]['r_Hkcal'] = str(hkcal)
-                    Gr = gkcal
-                    Hr = hkcal
-                    fdata[f]['r_imagmodes'] = get_orca_imag_modes(dirsplit[-1]+'/orca.out')
-                elif dirsplit[-1] == fdata[f]['product']:
-                    for i,v in enumerate(line):
-                        fdata[f][f'p_{extractvals[i]}'] = v
-                    fdata[f]['p_Gkcal'] = str(gkcal)
-                    fdata[f]['p_Hkcal'] = str(hkcal)
-                    Gp = gkcal
-                    Hp = hkcal
-                    fdata[f]['p_imagmodes'] = get_orca_imag_modes(dirsplit[-1]+'/orca.out')
+                # check that there are no missing values first! 
+                # if there are, then G[struc] won't get defined and the model will go to collection_errors
+                if ' NA ' not in line and 'Nimag=NA' not in line:
+                    line = line.split()
+                    dirsplit = [d for d in line[0].split('/') if d]
+                    gkcal = float(line[5])*627.5096
+                    hkcal = float(line[4])*627.5096
+                    if dirsplit[-1] == 'tsopt':
+                        # for each value in line, get descriptor from extractvals list and use to add to data dict
+                        for i,v in enumerate(line):
+                            fdata[f][f'ts_{extractvals[i]}'] = v
+                        fdata[f]['ts_Gkcal'] = str(gkcal)
+                        fdata[f]['ts_Hkcal'] = str(hkcal)
+                        Gts = gkcal
+                        Hts = hkcal
+                        fdata[f]['ts_imagmodes'] = get_orca_imag_modes('orca.out')
+                    elif dirsplit[-1] == fdata[f]['reactant']:
+                        for i,v in enumerate(line):
+                            fdata[f][f'r_{extractvals[i]}'] = v
+                        fdata[f]['r_Gkcal'] = str(gkcal)
+                        fdata[f]['r_Hkcal'] = str(hkcal)
+                        Gr = gkcal
+                        Hr = hkcal
+                        fdata[f]['r_imagmodes'] = get_orca_imag_modes(dirsplit[-1]+'/orca.out')
+                    elif dirsplit[-1] == fdata[f]['product']:
+                        for i,v in enumerate(line):
+                            fdata[f][f'p_{extractvals[i]}'] = v
+                        fdata[f]['p_Gkcal'] = str(gkcal)
+                        fdata[f]['p_Hkcal'] = str(hkcal)
+                        Gp = gkcal
+                        Hp = hkcal
+                        fdata[f]['p_imagmodes'] = get_orca_imag_modes(dirsplit[-1]+'/orca.out')
             if Gts and Gr and Gp:   # second part of failsafe: only calculate deltaGs if all G values collected properly (no False placeholders left)
                 fdata[f]['dGa'] = str(round(Gts - Gr,2))
                 fdata[f]['dGr'] = str(round(Gp - Gr,2))

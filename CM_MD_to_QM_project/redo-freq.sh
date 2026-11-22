@@ -46,9 +46,9 @@ for i in $(cat $1); do
    else
     joblist=$joblist","$((10#${d#f}))
    fi
-  else echo "error propagating orca.inp for $i, not overwriting" >> $wkdr/freq-restart-issues.txt
+  else echo "error propagating orca.inp for $i, not overwriting" >> $wkdr/issues-restarting-freq.txt
   fi
- else echo "error retrieving optimized coordinates for $i" >> $wkdr/freq-restart-issues.txt
+ else echo "error retrieving optimized coordinates for $i" >> $wkdr/issues-restarting-freq.txt
  fi
  cd $wkdr
 done

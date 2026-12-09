@@ -176,8 +176,8 @@ checkdirstate () {
     # make sure job has failed (based on message in check_manually)
     if grep -q -i -e "ts mode gone" -e "tightopt already on" -e "Recalc_Hess 100" -e "structure is probably bad" <<< $chk; then
       j=$(echo $1 | awk -F/ '{print $1}')
-      # if both alternative ways tried (but not caught in max imag mode 100-250 filter): excluded
-      if [[ -d $j/original-tsguess-tsconstrained ]] && [[ -d $j/original-tsguess-tsopt ]] && [[ -d $j/tsopt-failed ]] &&  ! grep -q "structure is probably bad" <<< $chk ; then
+      # if both alternative ways tried: excluded
+      if [[ -d $j/original-tsguess-tsconstrained ]] && [[ -d $j/original-tsguess-tsopt ]] && [[ -d $j/tsopt-failed ]] <<< $chk ; then
         echo $chk >> check_tsopt_excluded.txt
         sed -i "\#$j#d" check_tsopt_CHECK_MANUALLY.txt
       # if already on new guess but no tsopt-failed yet: still need to try direct tsopt

@@ -102,7 +102,7 @@ def process_cm_results(homedir,dirlabel,framedirs,tsoptdone,irc1done,irc2done,mo
     # list of things to collect that will become dataframe column names. defining this first makes it easier to keep track of what we're collecting/organise order of df columns from the start
     # how I've organised the list: most basic/important stuff first (model/size/charge/free energies), then structural stuff (dists/rmsds/movement during opt), then individual struc energies
     vals = ['fnum', 'ligand', 'size', 'charge', 'done', 'reactant', 'product', 'ts_type', 'dGa', 'dGr','dHa', 'dHr','init_C1-C9_dist','init_C5-O7_dist',
-            'ts_C1-C9_dist', 'ts_C5-O7_dist', 'r_C1-C9_dist', 'r_C5-O7_dist', 'p_C1-C9_dist', 'p_C5-O7_dist','init_C6-C5-O7-C8_dihedral','init_C5-O7-C8-C9_dihedral', 'r_C1-C5-O7-C9_dihedral', 'p_C5-C1-C9-O7_dihedral','r_C6-C5-O7-C8_dihedral','r_C5-O7-C8-C9_dihedral','r_C1_C9_normal_angle', 'init_C1_C9_normal_angle',
+            'ts_C1-C9_dist', 'ts_C5-O7_dist', 'r_C1-C9_dist', 'r_C5-O7_dist', 'p_C1-C9_dist', 'p_C5-O7_dist','init_C6-C5-O7-C8_dihedral','init_C5-O7-C8-C9_dihedral', 'r_C1-C5-O7-C9_dihedral', 'p_C5-C1-C9-O7_dihedral','r_C6-C5-O7-C8_dihedral','r_C5-O7-C8-C9_dihedral','r_C1_C9_normal_angle','init_C1_C9_normal_angle',
             'rms_tmp-init_all', 'rms_tmp-init_lig', 'rms_tmp-init_prot', 'rms_tmp-init_wat', 'rms_guess-ts_all','rms_guess-ts_lig', 'rms_guess-ts_prot', 'rms_guess-ts_wat', 'rms_r-init_all', 'rms_r-init_lig', 'rms_r-init_prot', 'rms_r-init_wat',
             'rms_r-tmp_all', 'rms_r-tmp_lig', 'rms_r-tmp_prot', 'rms_r-tmp_wat',
             'rms_ts-r_all', 'rms_ts-r_lig', 'rms_ts-r_prot', 'rms_ts-r_wat', 'rms_p-r_all', 'rms_p-r_lig', 'rms_p-r_prot', 'rms_p-r_wat', 'rms_ts-p_all', 'rms_ts-p_lig', 'rms_ts-p_prot', 'rms_ts-p_wat',
@@ -112,7 +112,7 @@ def process_cm_results(homedir,dirlabel,framedirs,tsoptdone,irc1done,irc2done,mo
             'maxmove_diff_tmp-init', 'maxmove_diff_guess-ts', 'maxmove_diff_ts-r', 'maxmove_diff_ts-p', 'maxmove_diff_p-r', 'maxmove_diff_r-init', 'maxmove_diff_r-tmp', 'Hdetached',
             'Nhb_ts_all', 'Nhb_ts_lig', 'Nhb_ts_wat', 'Nhb_r_all', 'Nhb_r_lig', 'Nhb_r_wat', 'Nhb_p_all', 'Nhb_p_lig', 'Nhb_p_wat', 'Nat_hb_to_wat_ts', 'Nat_hb_to_wat_r', 'Nat_hb_to_wat_p',
             'hb_HO5_ts_fg', 'hb_HO5_ts_dist', 'hb_HO5_r_fg', 'hb_HO5_r_dist', 'hb_HO5_p_fg', 'hb_HO5_p_dist',
-            'hb_ts_lig-Arg63', 'hb_r_lig-Arg63', 'hb_p_lig-Arg63', 'hb_ts_lig-Arg7', 'hb_r_lig-Arg7', 'hb_p_lig-Arg7','hb_ts_lig-Lys60','hb_r_lig-Lys60','hb_p_lig-Lys60',
+            'hb_ts_lig-Arg63', 'hb_r_lig-Arg63', 'hb_p_lig-Arg63', 'hb_ts_lig-Arg7', 'hb_r_lig-Arg7', 'hb_p_lig-Arg7','hb_ts_lig-Lys60','hb_r_lig-Lys60','hb_p_lig-Lys60'
             'ts_path', 'ts_elE', 'ts_elE+ZPE', 'ts_thrmE', 'ts_H', 'ts_G', 'ts_Nbasis', 'ts_Nimag', 'ts_Gkcal', 'ts_imagmodes',
             'r_path', 'r_elE', 'r_elE+ZPE', 'r_thrmE', 'r_H', 'r_G', 'r_Nbasis', 'r_Nimag', 'r_Hkcal', 'r_Gkcal', 'r_imagmodes',
             'p_path', 'p_elE', 'p_elE+ZPE', 'p_thrmE', 'p_H', 'p_G', 'p_Nbasis', 'p_Nimag', 'p_Hkcal','p_Gkcal', 'p_imagmodes',
@@ -354,7 +354,6 @@ def process_cm_results(homedir,dirlabel,framedirs,tsoptdone,irc1done,irc2done,mo
                     elif ligid == '384' : lys = 'C/316'
                     lyspairs = [p for p in hbpairs[i].keys() if (lys in p[0] and ligid in p[1]) or (lys in p[1] and ligid in p[0])]
                     fdata[f][f'hb_{i}_lig-Lys60'] = f'{len(lyspairs)}hb'
-
 
             ##########################################################################################
 

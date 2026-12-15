@@ -101,8 +101,8 @@ def calc_c1_c9_normal_angle(obj_name, ligid):
 def process_cm_results(homedir,dirlabel,framedirs,tsoptdone,irc1done,irc2done,modeltype):
     # list of things to collect that will become dataframe column names. defining this first makes it easier to keep track of what we're collecting/organise order of df columns from the start
     # how I've organised the list: most basic/important stuff first (model/size/charge/free energies), then structural stuff (dists/rmsds/movement during opt), then individual struc energies
-    vals = ['fnum', 'ligand', 'size', 'charge', 'done', 'reactant', 'product', 'ts_type', 'dGa', 'dGr','dHa', 'dHr','init_C1-C9_dist','init_C5-O7_dist',
-            'ts_C1-C9_dist', 'ts_C5-O7_dist', 'r_C1-C9_dist', 'r_C5-O7_dist', 'p_C1-C9_dist', 'p_C5-O7_dist','init_C6-C5-O7-C8_dihedral','init_C5-O7-C8-C9_dihedral', 'r_C1-C5-O7-C9_dihedral', 'p_C5-C1-C9-O7_dihedral','r_C6-C5-O7-C8_dihedral','r_C5-O7-C8-C9_dihedral','r_C1_C9_normal_angle','init_C1_C9_normal_angle',
+    vals = ['fnum', 'ligand', 'size', 'charge', 'done', 'reactant', 'product', 'ts_type', 'dGa', 'dGr','dHa', 'dHr','tmp_C1-C9_dist','tmp_C5-O7_dist','init_C1-C9_dist','init_C5-O7_dist',
+            'ts_C1-C9_dist', 'ts_C5-O7_dist', 'r_C1-C9_dist', 'r_C5-O7_dist', 'p_C1-C9_dist', 'p_C5-O7_dist','tmp_C6-C5-O7-C8_dihedral','tmp_C5-O7-C8-C9_dihedral','init_C6-C5-O7-C8_dihedral','init_C5-O7-C8-C9_dihedral', 'r_C1-C5-O7-C9_dihedral', 'p_C5-C1-C9-O7_dihedral','r_C6-C5-O7-C8_dihedral','r_C5-O7-C8-C9_dihedral','r_C1_C9_normal_angle','init_C1_C9_normal_angle','tmp_C1_C9_normal_angle',
             'rms_tmp-init_all', 'rms_tmp-init_lig', 'rms_tmp-init_prot', 'rms_tmp-init_wat', 'rms_guess-ts_all','rms_guess-ts_lig', 'rms_guess-ts_prot', 'rms_guess-ts_wat', 'rms_r-init_all', 'rms_r-init_lig', 'rms_r-init_prot', 'rms_r-init_wat',
             'rms_r-tmp_all', 'rms_r-tmp_lig', 'rms_r-tmp_prot', 'rms_r-tmp_wat',
             'rms_ts-r_all', 'rms_ts-r_lig', 'rms_ts-r_prot', 'rms_ts-r_wat', 'rms_p-r_all', 'rms_p-r_lig', 'rms_p-r_prot', 'rms_p-r_wat', 'rms_ts-p_all', 'rms_ts-p_lig', 'rms_ts-p_prot', 'rms_ts-p_wat',
@@ -225,7 +225,7 @@ def process_cm_results(homedir,dirlabel,framedirs,tsoptdone,irc1done,irc2done,mo
             allH = [f'{line[5]}/{line[6]}/{line[2].strip()}' for line in pdb if line[2].strip().startswith('H')]
             allheavy = [f'{line[5]}/{line[6]}/{line[2].strip()}' for line in pdb if not line[2].strip().startswith('H')]
             # get "initial", "product bond" (C1-C9) and "reactant bond" (C5-O7) distances for each struc
-            for i in ['init','ts','r','p']:
+            for i in ['tmp','init','ts','r','p']:
                 fdata[f][f'{i}_C1-C9_dist'] = str(round(cmd.get_distance(f'{i} and resn COR and name C1', f'{i} and resn COR and name C9'),2))
                 fdata[f][f'{i}_C5-O7_dist'] = str(round(cmd.get_distance(f'{i} and resn COR and name C5', f'{i} and resn COR and name O7'),2))
             # get specific dihedral for reactant and product
@@ -235,6 +235,8 @@ def process_cm_results(homedir,dirlabel,framedirs,tsoptdone,irc1done,irc2done,mo
             fdata[f]['r_C5-O7-C8-C9_dihedral'] = str(round(cmd.get_dihedral(f'r///{ligid}/C5',f'r///{ligid}/O7',f'r///{ligid}/C8',f'r///{ligid}/C9'),2))
             fdata[f]['init_C6-C5-O7-C8_dihedral'] = str(round(cmd.get_dihedral(f'init///{ligid}/C6',f'init///{ligid}/C5',f'init///{ligid}/O7',f'init///{ligid}/C8'),2))
             fdata[f]['init_C5-O7-C8-C9_dihedral'] = str(round(cmd.get_dihedral(f'init///{ligid}/C5',f'init///{ligid}/O7',f'init///{ligid}/C8',f'init///{ligid}/C9'),2))
+            fdata[f]['tmp_C6-C5-O7-C8_dihedral'] = str(round(cmd.get_dihedral(f'tmp///{ligid}/C6',f'tmp///{ligid}/C5',f'tmp///{ligid}/O7',f'tmp///{ligid}/C8'),2))
+            fdata[f]['tmp_C5-O7-C8-C9_dihedral'] = str(round(cmd.get_dihedral(f'tmp///{ligid}/C5',f'tmp///{ligid}/O7',f'tmp///{ligid}/C8',f'tmp///{ligid}/C9'),2))
             # define pairs of strucs and then compare them: rmsds and the biggest difference in position ("maxmove") for any individual atom
             # DAW 2026-08-20: added comparison between template and optimised reactant for batch model paper
             for i in [('tmp','init'),('guess','ts'),('ts','r'),('p','r'),('ts','p'),('r','init'),('r','tmp')]:
@@ -296,7 +298,7 @@ def process_cm_results(homedir,dirlabel,framedirs,tsoptdone,irc1done,irc2done,mo
             
             #Caculating the attack angle degree between C1-C9 using numpy ; see more in calc_c1_c9_normal_angle defined function.
 
-            for i in ['init','r']:
+            for i in ['tmp','init','r']:
                 fdata[f][f'{i}_C1_C9_normal_angle'] = str(calc_c1_c9_normal_angle(i, ligid))
 
             # look for specific hbonds in the probe hbonds lists for each structure
